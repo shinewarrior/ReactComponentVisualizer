@@ -1,0 +1,77 @@
+{
+  "title": "React Ağaç Görünümü",
+  "toolbar": {
+    "root": "Kök bileşen",
+    "noComponents": "Bileşen yok",
+    "unusedGroup": "Başka yerde kullanılmayanlar",
+    "othersGroup": "Diğer bileşenler",
+    "direction": "Yön",
+    "down": "Yukarıdan aşağı",
+    "right": "Soldan sağa",
+    "showHtml": "HTML etiketlerini göster",
+    "downloadSvg": "SVG indir",
+    "language": "Dil"
+  },
+  "source": {
+    "panel": "Kaynak kod",
+    "loadFolder": "Klasör yükle",
+    "loadFiles": "Dosya yükle",
+    "paste": "Kod yapıştır",
+    "file": "Dosya",
+    "placeholder": "React bileşeninin kodunu buraya yapıştır",
+    "editorLabel": "{{path}} içeriği",
+    "issues_one": "{{count}} dosya okunamadı",
+    "issues_other": "{{count}} dosya okunamadı"
+  },
+  "empty": {
+    "title": "Henüz çizilecek bileşen yok",
+    "body": "Soldaki alana bir bileşenin kodunu yapıştır ya da projenin src klasörünü buraya bırak."
+  },
+  "notice": {
+    "noFiles": "Seçimde .tsx, .jsx, .ts veya .js dosyası bulunamadı.",
+    "readFailed": "Dosyalar okunamadı. Tekrar dene.",
+    "truncated": "Ağaç çok büyük; ilk {{max}} düğüm gösteriliyor. Daha küçük bir kök bileşen seç."
+  },
+  "legend": {
+    "label": "Gösterim",
+    "component": "Bileşen",
+    "external": "Dış bileşen",
+    "list": "Liste",
+    "conditional": "Koşullu"
+  },
+  "diagram": {
+    "label": "Bileşen ağacı",
+    "zoom": "Yakınlaştırma",
+    "zoomIn": "Yakınlaştır",
+    "zoomOut": "Uzaklaştır",
+    "fit": "Sığdır",
+    "conditional": "koşullu",
+    "list": "liste",
+    "recursive": "özyinelemeli",
+    "children_one": "{{count}} alt öğe",
+    "children_other": "{{count}} alt öğe"
+  },
+  "details": {
+    "panel": "Seçili düğüm",
+    "close": "Ayrıntıları kapat",
+    "kind": {
+      "component": "Bileşen",
+      "external": "Dış bileşen",
+      "html": "HTML etiketi"
+    },
+    "conditional": "Koşula bağlı render ediliyor.",
+    "list": "Liste içinde tekrarlanıyor.",
+    "viaProp": "\"{{prop}}\" prop'u ile geçiriliyor.",
+    "recursive": "Kendi üst bileşenlerinden biri; sonsuz döngü olmasın diye burada açılmadı.",
+    "external": "Kaynağı yüklenen dosyalarda yok, bu yüzden içi gösterilemiyor.",
+    "expand": "Dalı aç",
+    "collapse": "Dalı kapat",
+    "makeRoot": "Kök yap",
+    "location": "Konum",
+    "definition": "Tanım",
+    "usage": "Kullanım",
+    "passedProps": "Verilen proplar",
+    "acceptedProps": "Kabul ettiği proplar",
+    "hooks": "Kullandığı hook'lar"
+  }
+}

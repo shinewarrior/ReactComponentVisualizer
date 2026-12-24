@@ -1,0 +1,21 @@
+node_modules
+dist
+*.local
+.DS_Store
+
+# Test çıktısı ve önbellek
+coverage
+*.tsbuildinfo
+
+# Loglar
+*.log
+
+# Ortam değişkenleri
+.env
+.env.*
+!.env.example
+
+# Editör
+.idea
+.vscode/*
+!.vscode/extensions.json

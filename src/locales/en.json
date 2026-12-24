@@ -1,0 +1,77 @@
+{
+  "title": "React Tree View",
+  "toolbar": {
+    "root": "Root component",
+    "noComponents": "No components",
+    "unusedGroup": "Not used elsewhere",
+    "othersGroup": "Other components",
+    "direction": "Direction",
+    "down": "Top to bottom",
+    "right": "Left to right",
+    "showHtml": "Show HTML tags",
+    "downloadSvg": "Download SVG",
+    "language": "Language"
+  },
+  "source": {
+    "panel": "Source code",
+    "loadFolder": "Load folder",
+    "loadFiles": "Load files",
+    "paste": "Paste code",
+    "file": "File",
+    "placeholder": "Paste your React component code here",
+    "editorLabel": "Contents of {{path}}",
+    "issues_one": "{{count}} file could not be read",
+    "issues_other": "{{count}} files could not be read"
+  },
+  "empty": {
+    "title": "No components to draw yet",
+    "body": "Paste a component's code into the source panel, or drop your project's src folder here."
+  },
+  "notice": {
+    "noFiles": "No .tsx, .jsx, .ts or .js files found in the selection.",
+    "readFailed": "The files could not be read. Try again.",
+    "truncated": "The tree is too large, so only the first {{max}} nodes are shown. Choose a smaller root component."
+  },
+  "legend": {
+    "label": "Legend",
+    "component": "Component",
+    "external": "External component",
+    "list": "List",
+    "conditional": "Conditional"
+  },
+  "diagram": {
+    "label": "Component tree",
+    "zoom": "Zoom",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit",
+    "conditional": "conditional",
+    "list": "list",
+    "recursive": "recursive",
+    "children_one": "{{count}} child",
+    "children_other": "{{count}} children"
+  },
+  "details": {
+    "panel": "Selected node",
+    "close": "Close details",
+    "kind": {
+      "component": "Component",
+      "external": "External component",
+      "html": "HTML tag"
+    },
+    "conditional": "Rendered conditionally.",
+    "list": "Repeated in a list.",
+    "viaProp": "Passed through the \"{{prop}}\" prop.",
+    "recursive": "This is one of its own ancestors, so it is not expanded here to avoid an endless loop.",
+    "external": "Its source is not in the loaded files, so its contents cannot be shown.",
+    "expand": "Expand branch",
+    "collapse": "Collapse branch",
+    "makeRoot": "Make root",
+    "location": "Location",
+    "definition": "Defined",
+    "usage": "Used",
+    "passedProps": "Props passed",
+    "acceptedProps": "Props accepted",
+    "hooks": "Hooks used"
+  }
+}
