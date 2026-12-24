@@ -30,6 +30,13 @@ npm run build   # type check + production build
 npm run preview # run the built CLI on this project
 ```
 
+### Releasing
+
+```sh
+npm version patch      # or minor / major; commits and tags the new version
+git push --follow-tags # GitHub Actions publishes the tag to npm
+```
+
 ## Structure
 
 - `cli/`: The command line tool; reads the files and serves the app on localhost.
