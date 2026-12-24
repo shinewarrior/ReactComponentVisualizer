@@ -1,22 +1,22 @@
-# React Ağaç Görünümü
+# React Tree View
 
-React bileşenlerinin render ağacını diyagram olarak gösterir. Kod tarayıcıda statik olarak analiz edilir; çalıştırılmaz ve hiçbir yere gönderilmez.
+Shows the render tree of React components as a diagram. Code is analyzed statically in the browser; it is never executed or sent anywhere.
 
 ```sh
 npm install
-npm run dev     # geliştirme
-npm test        # testler
-npm run build   # tip kontrolü + üretim derlemesi
+npm run dev     # development
+npm test        # tests
+npm run build   # type check + production build
 ```
 
-## Yapı
+## Structure
 
-- `src/analyzer/parseFile.ts`: Bir dosyayı Babel ile okur; bileşenleri, JSX'i, import/export'ları çıkarır.
-- `src/analyzer/project.ts`: İsimleri dosyalar arasında çözer ve ağacı kurar.
-- `src/layout.ts`: Düğümleri yerleştirir.
-- `src/i18n.ts`, `src/locales/`: Arayüz dilleri (react-i18next). Yeni dil için `locales/` altına JSON dosyasını ekle ve `i18n.ts` içindeki `LANGUAGES` listesine yaz.
-- `src/components/`: Diyagram, kaynak paneli ve ayrıntılar.
+- `src/analyzer/parseFile.ts`: Reads a file with Babel and extracts its components, JSX, imports and exports.
+- `src/analyzer/project.ts`: Resolves names across files and builds the tree.
+- `src/layout.ts`: Positions the nodes.
+- `src/i18n.ts`, `src/locales/`: Interface languages (react-i18next). To add a language, put its JSON file in `locales/` and add it to the `LANGUAGES` list in `i18n.ts`.
+- `src/components/`: Diagram, source panel and details.
 
-## Sınırlar
+## Limitations
 
-Analiz statiktir: hangi koşulun gerçekleşeceği ya da listede kaç öğe olacağı bilinmez, yalnızca işaretlenir. Çalışma anında seçilen bileşenler (`const Tag = map[type]`) ve yüklenen dosyalarda kaynağı bulunmayanlar "dış bileşen" olarak görünür. Import takma adlarından yalnızca `@/` ve `~/` tanınır.
+The analysis is static: it cannot know which condition will hold or how many items a list will have, so these are only marked. Components chosen at runtime (`const Tag = map[type]`) and those whose source is not in the loaded files appear as "external components". The only import aliases recognized are `@/` and `~/`.
