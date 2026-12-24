@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { analyzeProject, buildTree, hideHtml, MAX_NODES } from './project'
 import type { TreeNode } from './types'
 
-/** Ağacı okunur metne çevirir: ? koşullu, * liste, @prop prop ile gelen, ~ özyinelemeli. */
+/** Turns the tree into readable text: ? conditional, * list, @prop passed via prop, ~ recursive. */
 function show(node: TreeNode): string {
   const flags = `${node.conditional ? '?' : ''}${node.list ? '*' : ''}${node.viaProp ? `@${node.viaProp}` : ''}${node.recursive ? '~' : ''}`
   const kids = node.children.map(show).join(' ')
@@ -14,19 +14,19 @@ function tree(files: Record<string, string> | string, root = 'App', html = false
   const project = analyzeProject(Object.entries(map).map(([path, code]) => ({ path, code })))
   expect(project.issues).toEqual([])
   const def = project.components.find((c) => c.name === root)
-  if (!def) throw new Error(`${root} bulunamadı`)
+  if (!def) throw new Error(`${root} not found`)
   const built = buildTree(project, def).tree
   return show(html ? built : hideHtml(built))
 }
 
-describe('render akışı', () => {
-  it('HTML düğümlerini gösterir veya bileşenleri yukarı taşır', () => {
+describe('render flow', () => {
+  it('shows HTML nodes or lifts the components inside them', () => {
     const code = `const A = () => <i/>; function App() { return <div><p><A/></p></div> }`
     expect(tree(code, 'App', true)).toBe('App(div(p(A(i))))')
     expect(tree(code)).toBe('App(A)')
   })
 
-  it('koşul ve listeleri işaretler, HTML gizlenince de korur', () => {
+  it('marks conditions and lists, and keeps the marks when HTML is hidden', () => {
     expect(
       tree(`function App() {
         if (x) return <Load/>
@@ -35,7 +35,7 @@ describe('render akışı', () => {
     ).toBe('App(Load? A? B? C? Row*)')
   })
 
-  it('değişkenleri, yardımcı fonksiyonları ve push döngülerini izler', () => {
+  it('follows variables, helper functions and push loops', () => {
     expect(
       tree(`function App() {
         const head = <Head/>
@@ -48,23 +48,23 @@ describe('render akışı', () => {
     ).toBe('App(Head A? B? Row* Cell* Foot)')
   })
 
-  it('olay işleyicisindeki JSX render edilmiş sayılmaz', () => {
+  it('does not count JSX in event handlers as rendered', () => {
     expect(tree(`function App() { return <Btn onClick={() => open(<Modal/>)}/> }`)).toBe('App(Btn)')
   })
 
-  it('sınıf bileşenlerini ve this.renderX() çağrılarını okur', () => {
+  it('reads class components and this.renderX() calls', () => {
     expect(
       tree(`class App extends React.Component { renderTop() { return <Top/> } render() { return <div>{this.renderTop()}</div> } }`),
     ).toBe('App(Top)')
   })
 
-  it('createElement çağrılarını okur', () => {
+  it('reads createElement calls', () => {
     expect(tree(`function App() { return React.createElement(Box, null, React.createElement(A)) }`)).toBe('App(Box(A))')
   })
 })
 
-describe('bileşen açma', () => {
-  it('children öğelerini render edildikleri yere koyar', () => {
+describe('component expansion', () => {
+  it('places children where they are rendered', () => {
     expect(
       tree(`const Panel = ({children}) => <Frame>{children}</Frame>
         const Shell = (props) => <Panel>{props.children}</Panel>
@@ -72,15 +72,15 @@ describe('bileşen açma', () => {
     ).toBe('App(Shell(Panel(Frame(Page))))')
   })
 
-  it('prop ile geçirilen JSX için prop adını tutar', () => {
+  it('keeps the prop name for JSX passed through a prop', () => {
     expect(tree(`function App() { return <Card icon={<Icon/>}><A/></Card> }`)).toBe('App(Card(Icon@icon A))')
   })
 
-  it('özyinelemede durur', () => {
+  it('stops at recursion', () => {
     expect(tree(`function App() { return <ul>{kids.map(k => <App/>)}</ul> }`)).toBe('App(App*~)')
   })
 
-  it('memo, forwardRef ve HOC sarmalayıcılarını açar', () => {
+  it('unwraps memo, forwardRef and HOCs', () => {
     expect(
       tree(`const A = memo(() => <X/>)
         const B = React.forwardRef(function B(p, ref) { return <Y/> })
@@ -90,7 +90,7 @@ describe('bileşen açma', () => {
     ).toBe('App(A(X) B(Y) C(Z))')
   })
 
-  it('üstel büyüyen ağaçları sınırlar', () => {
+  it('limits trees that grow exponentially', () => {
     let code = 'const C0 = () => <b/>;'
     for (let i = 1; i <= 20; i++) code += `const C${i} = () => <><C${i - 1}/><C${i - 1}/></>;`
     const project = analyzeProject([{ path: 'a.tsx', code }])
@@ -101,8 +101,8 @@ describe('bileşen açma', () => {
   })
 })
 
-describe('dosyalar arası çözümleme', () => {
-  it('göreli yol, barrel, alias, namespace ve lazy import çözer', () => {
+describe('cross-file resolution', () => {
+  it('resolves relative paths, barrels, aliases, namespaces and lazy imports', () => {
     expect(
       tree({
         'src/App.tsx': `import Home from './pages/Home'
@@ -121,7 +121,7 @@ describe('dosyalar arası çözümleme', () => {
     ).toBe('App(Home(H) Btn(B) UI.Button(B) Card(C) Card.Title(T) Link Late(L))')
   })
 
-  it('bozuk dosyayı raporlar, diğerlerini okumaya devam eder', () => {
+  it('reports a broken file and keeps reading the others', () => {
     const project = analyzeProject([
       { path: 'bad.tsx', code: 'function (' },
       { path: 'ok.tsx', code: 'export const Ok = () => <p/>' },
@@ -130,7 +130,7 @@ describe('dosyalar arası çözümleme', () => {
     expect(project.components.map((c) => c.name)).toEqual(['Ok'])
   })
 
-  it('tanımlı propları ve hookları çıkarır', () => {
+  it('extracts declared props and hooks', () => {
     const { components } = analyzeProject([
       { path: 'a.tsx', code: `interface P { a: string; b?: number } function X(p: P) { useState(0); React.useRef(null); return <p/> }` },
     ])

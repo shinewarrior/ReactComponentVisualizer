@@ -4,7 +4,7 @@ import { labelOf, noteOf, type Layout, type PlacedNode } from '../layout'
 
 interface Props {
   layout: Layout
-  /** Değiştiğinde görünüm yeniden sığdırılır (kök, yön, HTML ayarı). */
+  /** The view is refitted when this changes (root, direction, HTML setting). */
   viewKey: string
   selectedId: string | null
   contentRef: RefObject<SVGGElement | null>
@@ -23,7 +23,7 @@ export function Diagram({ layout, viewKey, selectedId, contentRef, onSelect, onT
   const fit = useCallback(() => {
     const box = svgRef.current!.getBoundingClientRect()
     const pad = 40
-    // Çok büyük ağaçlarda yazı okunur kalsın diye alt sınır var; kök görünür kalır.
+    // The lower limit keeps text readable in very large trees; the root stays visible.
     const k = clamp(Math.min((box.width - pad * 2) / layout.width, (box.height - pad * 2) / layout.height), 0.45, 1.15)
     const root = layout.nodes[0]
     const place = (space: number, size: number, rootCenter: number) =>
@@ -53,7 +53,7 @@ export function Diagram({ layout, viewKey, selectedId, contentRef, onSelect, onT
     })
   }, [])
 
-  // React wheel dinleyicisi pasif olduğundan preventDefault için elle bağlanır.
+  // React's wheel listener is passive, so attach it manually to allow preventDefault.
   useEffect(() => {
     const svg = svgRef.current!
     const onWheel = (e: WheelEvent) => {
@@ -95,7 +95,7 @@ export function Diagram({ layout, viewKey, selectedId, contentRef, onSelect, onT
         }}
         onPointerMove={onPointerMove}
         onPointerUp={() => {
-          // click olayı pointerup'tan sonra gelir; sürüklemeyi ona kadar hatırla.
+          // click fires after pointerup; remember the drag until then.
           if (!drag.current?.moved) drag.current = null
           else setTimeout(() => (drag.current = null))
         }}

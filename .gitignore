@@ -3,19 +3,19 @@ dist
 *.local
 .DS_Store
 
-# Test çıktısı ve önbellek
+# Test output and cache
 coverage
 *.tsbuildinfo
 
-# Loglar
+# Logs
 *.log
 
-# Ortam değişkenleri
+# Environment variables
 .env
 .env.*
 !.env.example
 
-# Editör
+# Editor
 .idea
 .vscode/*
 !.vscode/extensions.json

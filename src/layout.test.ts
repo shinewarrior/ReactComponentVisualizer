@@ -7,7 +7,7 @@ const n = (id: string, ...children: TreeNode[]): TreeNode => ({
 })
 const sample = n('0', n('1', n('2'), n('3', n('4'), n('5'), n('6'))), n('7'), n('8', n('9', n('10'), n('11'))))
 
-it.each(['down', 'right'] as const)('%s: düğümler çakışmaz ve tuvalin içinde kalır', (dir) => {
+it.each(['down', 'right'] as const)('%s: nodes do not overlap and stay inside the canvas', (dir) => {
   const { nodes, width, height } = layoutTree(sample, new Set(), dir)
   expect(nodes).toHaveLength(12)
   for (const a of nodes) {
@@ -23,7 +23,7 @@ it.each(['down', 'right'] as const)('%s: düğümler çakışmaz ve tuvalin içi
   }
 })
 
-it('kapatılan düğümün altını çizmez', () => {
+it('does not draw anything below a collapsed node', () => {
   const { nodes } = layoutTree(sample, new Set(['1']), 'down')
   expect(nodes.map((p) => p.node.id)).toEqual(['0', '1', '7', '8', '9', '10', '11'])
   expect(nodes[1].collapsed).toBe(true)

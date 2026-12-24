@@ -1,11 +1,11 @@
 import { parse } from '@babel/parser'
 import type { ComponentDef, Flow, JsxNode, PropValue, SourceFile } from './types'
 
-/** Babel AST'sine gevşek tipli bakış: yalnızca `type` alanına göre dallanıyoruz. */
+/** Loosely typed view of the Babel AST: we only branch on the `type` field. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Ast = { type: string; start: number; end: number; [key: string]: any }
 
-/** Bir ismin başka bir yerdeki karşılığı. `source` yoksa aynı dosyadadır. */
+/** What a name refers to elsewhere. Without `source`, it is in the same file. */
 export interface Ref {
   name: string
   source?: string
@@ -14,7 +14,7 @@ export interface Ref {
 export interface FileModule {
   path: string
   components: Map<string, ComponentDef>
-  /** Import'lar ve `const B = memo(A)` gibi takma adlar. */
+  /** Imports and aliases such as `const B = memo(A)`. */
   aliases: Map<string, Ref>
   exports: Map<string, Ref>
   starExports: string[]
@@ -53,7 +53,7 @@ function childNodes(node: Ast): Ast[] {
   return out
 }
 
-/** `visit` false dönerse alt düğümlere inilmez. */
+/** Child nodes are skipped when `visit` returns false. */
 function walk(node: Ast, visit: (n: Ast) => boolean | void): void {
   if (visit(node) === false) return
   for (const child of childNodes(node)) walk(child, visit)
@@ -107,9 +107,9 @@ export function parseFile({ path, code }: SourceFile): FileModule {
   const moduleScope: Scope = { vars: new Map() }
   collectVars(program.body, moduleScope, NO_FLOW)
 
-  // --- JSX çıkarma -------------------------------------------------------
+  // --- JSX extraction ----------------------------------------------------
 
-  /** Sonsuz döngüyü önler: kendini çağıran yardımcı fonksiyonlar gibi. */
+  /** Prevents infinite loops, e.g. helper functions that call themselves. */
   const active = new Set<Ast>()
 
   function mark(flow: Flow, extra: Partial<Flow>): Flow {
@@ -140,7 +140,7 @@ export function parseFile({ path, code }: SourceFile): FileModule {
     return undefined
   }
 
-  /** Bir ifadenin üretebileceği tüm JSX düğümlerini döndürür. */
+  /** Returns every JSX node an expression can produce. */
   function evalExpr(input: Ast, scope: Scope, flow: Flow): JsxNode[] {
     const node = unwrapTs(input)
     if (isFunction(node)) return evalFunction(node, scope, flow)
@@ -207,7 +207,7 @@ export function parseFile({ path, code }: SourceFile): FileModule {
     if (!isMember || name.startsWith('this.')) {
       return [...(name ? (evalBinding(name, scope, flow) ?? []) : []), ...args]
     }
-    // rows.map(...).filter(Boolean) zincirinde JSX soldadır; items.map(...)'ta ise items veri.
+    // In rows.map(...).filter(Boolean) the JSX is on the left; in items.map(...) items is just data.
     return [...evalExpr(callee.object, scope, flow), ...args]
   }
 
@@ -249,7 +249,7 @@ export function parseFile({ path, code }: SourceFile): FileModule {
       const value: Ast | null = attr.value
       const inner = value?.type === 'JSXExpressionContainer' ? value.expression : value
       props.push({ name, value: inner ? snippet(inner) : 'true' })
-      // Olay işleyicileri render sırasında çalışmaz.
+      // Event handlers do not run during render.
       if (!inner || /^on[A-Z]/.test(name)) continue
       const viaProp = name === 'children' ? undefined : name
       fromProps.push(...evalExpr(inner, scope, { ...NO_FLOW, viaProp }))
@@ -280,7 +280,7 @@ export function parseFile({ path, code }: SourceFile): FileModule {
     return [{ ...flow, kind: 'tag', name, file: path, line: lineOf(node), props, children }]
   }
 
-  // --- Bileşen tanımları -------------------------------------------------
+  // --- Component definitions ---------------------------------------------
 
   const typeMembers = new Map<string, string[]>()
   const namesOf = (members: Ast[]) =>
@@ -327,7 +327,7 @@ export function parseFile({ path, code }: SourceFile): FileModule {
       mod.components.set(name, { ...base, props: declaredProps(node), hooks: hooksIn(node), jsx })
       return
     }
-    // Sınıf: metodlar ve alanlar `this.x` olarak erişilebilir.
+    // Class: methods and fields are reachable as `this.x`.
     const scope: Scope = { vars: new Map(), parent: moduleScope }
     let render: Ast | undefined
     for (const member of node.body.body as Ast[]) {
@@ -341,7 +341,7 @@ export function parseFile({ path, code }: SourceFile): FileModule {
     mod.components.set(name, { ...base, props: [], hooks: [], jsx: evalFunction(render, scope, NO_FLOW) })
   }
 
-  /** memo(...), forwardRef(...), connect(...)(X), lazy(() => import(...)) sarmalayıcılarını açar. */
+  /** Unwraps memo(...), forwardRef(...), connect(...)(X) and lazy(() => import(...)). */
   function registerValue(name: string, input: Ast): boolean {
     const node = unwrapTs(input)
     if (isFunction(node) || isClass(node)) {
@@ -428,7 +428,7 @@ export function parseFile({ path, code }: SourceFile): FileModule {
   return mod
 }
 
-/** Bir blokta tanımlanan / atanan değişkenleri, iç fonksiyonlara inmeden toplar. */
+/** Collects variables declared or assigned in a block, without entering nested functions. */
 function collectVars(nodes: Ast[], scope: Scope, flow: Flow): void {
   const add = (name: string, node: Ast, f: Flow) => {
     const list = scope.vars.get(name) ?? []

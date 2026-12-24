@@ -4,7 +4,7 @@ import { initReactI18next } from 'react-i18next'
 import en from './locales/en.json'
 import tr from './locales/tr.json'
 
-/** Yeni dil eklemek için: locales/ altına dosyasını koy, buraya bir satır ekle. */
+/** To add a language, put its file in locales/ and add a line here. */
 export const LANGUAGES = {
   tr: { label: 'Türkçe', translation: tr },
   en: { label: 'English', translation: en },
@@ -29,7 +29,7 @@ void i18n
     resources: LANGUAGES,
     supportedLngs: Object.keys(LANGUAGES),
     fallbackLng: 'en',
-    // Metinler paketin içinde; ilk çizimden önce hazır olsun.
+    // The texts are bundled; have them ready before the first paint.
     initAsync: false,
     interpolation: { escapeValue: false },
     detection: {

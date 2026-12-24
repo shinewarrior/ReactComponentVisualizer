@@ -41,14 +41,14 @@ function widthOf(n: TreeNode): number {
 interface Box {
   node: TreeNode
   size: number
-  /** Ebeveynin merkezine göre kayma. */
+  /** Offset from the parent's center. */
   offset: number
   children: Box[]
-  /** Her derinlikte, kendi merkezine göre [en küçük, en büyük] sınır. */
+  /** [min, max] bounds at each depth, relative to this node's center. */
   contour: [number, number][]
 }
 
-/** Alt ağaçları, çakışmadıkları en yakın noktaya iterek yerleştirir. */
+/** Packs subtrees as close together as they can go without overlapping. */
 export function layoutTree(root: TreeNode, collapsed: ReadonlySet<string>, direction: Direction): Layout {
   const down = direction === 'down'
   const gap = SIBLING_GAP[direction]

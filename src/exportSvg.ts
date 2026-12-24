@@ -3,12 +3,12 @@ const STYLE_PROPS = [
   'dominant-baseline',
 ]
 
-/** Ekrandaki diyagramı, stilleri gömülü tek bir SVG dosyası olarak indirir. */
+/** Downloads the on-screen diagram as a single SVG file with its styles embedded. */
 export function downloadSvg(content: SVGGElement, width: number, height: number, name: string): void {
   const pad = 32
   const copy = content.cloneNode(true) as SVGGElement
   const from = content.querySelectorAll('*')
-  // Seçim çerçevesi çıktıya girmesin.
+  // Keep the selection outline out of the export.
   const selected = content.querySelector('.selected')
   selected?.classList.remove('selected')
   copy.querySelectorAll('*').forEach((el, i) => {

@@ -8,15 +8,15 @@ export interface PropValue {
   value: string
 }
 
-/** Bir düğümün üst bileşen tarafından nasıl render edildiği. */
+/** How a node is rendered by its parent component. */
 export interface Flow {
   conditional: boolean
   list: boolean
-  /** JSX bir prop üzerinden geçirildiyse prop'un adı (ör. icon={<Icon />}). */
+  /** Name of the prop the JSX was passed through, if any (e.g. icon={<Icon />}). */
   viaProp?: string
 }
 
-/** Kaynak kodda yazıldığı haliyle JSX; bileşenler henüz açılmamıştır. */
+/** JSX as written in the source; components are not expanded yet. */
 export interface JsxNode extends Flow {
   kind: 'tag' | 'children'
   name: string
@@ -47,7 +47,7 @@ export interface TreeNode extends Flow {
   id: string
   kind: NodeKind
   name: string
-  /** Kullanıldığı yer; kök düğümde tanımlandığı yer. */
+  /** Where it is used; for the root node, where it is defined. */
   file: string
   line: number
   props: PropValue[]

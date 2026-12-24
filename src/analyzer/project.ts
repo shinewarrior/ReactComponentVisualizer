@@ -2,7 +2,7 @@ import { parseFile, type FileModule, type Ref } from './parseFile'
 import type { ComponentDef, Flow, JsxNode, ParseIssue, SourceFile, TreeNode } from './types'
 
 export interface Project {
-  /** Diyagramı çizilebilecek bileşenler; başka yerde kullanılmayanlar önde. */
+  /** Components that can be drawn; those not used elsewhere come first. */
   components: ComponentDef[]
   rootIds: Set<string>
   issues: ParseIssue[]
@@ -34,7 +34,7 @@ export function analyzeProject(files: SourceFile[]): Project {
 
   function findModule(from: string, source: string): FileModule | undefined {
     const candidates = (base: string) =>
-      // TypeScript ESM projeleri './X.js' yazıp X.tsx'i kasteder.
+      // TypeScript ESM projects write './X.js' and mean X.tsx.
       [base, base.replace(/\.jsx?$/, '')].flatMap((b) => EXTENSIONS.map((ext) => b + ext))
     if (source.startsWith('.')) {
       for (const path of candidates(joinPath(from, source))) {
@@ -43,7 +43,7 @@ export function analyzeProject(files: SourceFile[]): Project {
       }
       return undefined
     }
-    // '@/components/X' gibi takma yollar: dosya yolunun sonuyla eşleştir.
+    // Aliased paths such as '@/components/X': match against the end of the file path.
     const alias = source.match(/^[@~]\/(.+)$/)
     if (!alias) return undefined
     for (const path of candidates(alias[1])) {
@@ -72,7 +72,7 @@ export function analyzeProject(files: SourceFile[]): Project {
 
     const dot = name.indexOf('.')
     if (dot === -1) return undefined
-    // <UI.Button> (import * as UI) veya <Menu.Item> (Menu.Item = ...)
+    // <UI.Button> (import * as UI) or <Menu.Item> (Menu.Item = ...)
     const member = name.slice(dot + 1)
     const owner = mod.aliases.get(name.slice(0, dot))
     if (!owner?.source) return undefined
@@ -114,7 +114,7 @@ export function analyzeProject(files: SourceFile[]): Project {
     }
     def.jsx.forEach(visit)
   }
-  // JSX üretmeyen ve hiç kullanılmayan PascalCase fonksiyonlar bileşen değildir.
+  // PascalCase functions that produce no JSX and are never used are not components.
   const components = all.filter((d) => d.jsx.length > 0 || used.has(d.id))
   const rootIds = new Set(components.filter((d) => !used.has(d.id)).map((d) => d.id))
   const rank = (d: ComponentDef) => (rootIds.has(d.id) ? 0 : 2) + (d.name === 'App' ? 0 : 1)
@@ -129,7 +129,7 @@ const mergeFlow = (outer: Flow, inner: Flow): Flow => ({
   viaProp: inner.viaProp ?? outer.viaProp,
 })
 
-/** Kök bileşenden başlayıp kullanılan her bileşeni kendi içeriğiyle açar. */
+/** Starts at the root component and expands every component it uses with its own contents. */
 export function buildTree(project: Project, root: ComponentDef): { tree: TreeNode; truncated: boolean } {
   let count = 1
   let truncated = false
@@ -153,7 +153,7 @@ export function buildTree(project: Project, root: ComponentDef): { tree: TreeNod
       const recursive = Boolean(def && stack.includes(def.id))
       let children = ownChildren
       if (def && !recursive) {
-        // Prop ile gelen JSX doğrudan bileşene, geri kalanı {children} konumuna bağlanır.
+        // JSX passed via props attaches to the component itself; the rest goes where {children} is.
         const viaProps = ownChildren.filter((c) => c.viaProp)
         const inner = ownChildren.filter((c) => !c.viaProp)
         const innerSlot = { used: false }
@@ -179,7 +179,7 @@ export function buildTree(project: Project, root: ComponentDef): { tree: TreeNod
     })
   }
 
-  // {children} iki kez kullanılırsa aynı düğüm iki yerde durur; kopyalayıp kimlik ver.
+  // If {children} is used twice, the same node sits in two places; copy it and assign ids.
   let total = 0
   const withIds = (node: TreeNode, id: string): TreeNode => {
     total++
@@ -210,7 +210,7 @@ export function buildTree(project: Project, root: ComponentDef): { tree: TreeNod
   return { tree, truncated }
 }
 
-/** HTML etiketlerini çıkarır, içlerindeki bileşenleri bir üst düğüme bağlar. */
+/** Removes HTML tags and attaches the components inside them to the parent node. */
 export function hideHtml(node: TreeNode): TreeNode {
   const lift = (child: TreeNode): TreeNode[] => {
     const clean = hideHtml(child)

@@ -15,9 +15,9 @@ export function readFileList(list: FileList): Promise<SourceFile[]> {
   return read([...list].map((file) => ({ path: file.webkitRelativePath || file.name, file })))
 }
 
-/** Bırakılan dosya ve klasörleri okur; node_modules gibi klasörlere hiç girmez. */
+/** Reads dropped files and folders; never enters folders such as node_modules. */
 export async function readDrop(data: DataTransfer): Promise<SourceFile[]> {
-  // Girişler olay bitince geçersizleşir; ilk await'ten önce alınmalı.
+  // Entries become invalid once the event ends, so collect them before the first await.
   const roots = [...data.items].map((i) => i.webkitGetAsEntry()).filter((e) => e !== null)
   const found: { path: string; file: File }[] = []
 
@@ -31,7 +31,7 @@ export async function readDrop(data: DataTransfer): Promise<SourceFile[]> {
     }
     if (SKIP_DIR.test(path)) return
     const reader = (entry as FileSystemDirectoryEntry).createReader()
-    // readEntries her çağrıda en fazla 100 kayıt döndürür.
+    // readEntries returns at most 100 entries per call.
     for (;;) {
       const batch = await new Promise<FileSystemEntry[]>((ok, fail) => reader.readEntries(ok, fail))
       if (!batch.length) break
