@@ -22,5 +22,7 @@ jobs:
       - name: Check that the tag matches the package version
         run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
       - run: npm ci
-      # The prepack script runs the tests and the build first.
+      # npm looks for dist/cli.js before prepack runs, so build it up front.
+      - run: npm run build
+      # The prepack script runs the tests and builds again.
       - run: npm publish
