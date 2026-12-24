@@ -1,28 +1,49 @@
 {
-  "name": "react-tree-view",
-  "private": true,
+  "name": "react-component-visualizer",
   "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "test": "vitest run"
+    "build": "tsc --noEmit && vite build --outDir dist/app && vite build --ssr cli/cli.ts --outDir dist",
+    "preview": "node dist/cli.js src",
+    "test": "vitest run",
+    "prepack": "npm test && npm run build"
   },
-  "dependencies": {
+  "devDependencies": {
     "@babel/parser": "^8.1.9",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "i18next": "^27.2.16",
     "i18next-browser-languagedetector": "^8.3.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-i18next": "^18.0.4"
-  },
-  "devDependencies": {
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.4.0",
+    "react-i18next": "^18.0.4",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
-  }
+  },
+  "description": "See the render tree of your React components as a diagram, from the command line",
+  "bin": {
+    "react-component-visualizer": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shinewarrior/ReactComponentVisualizer.git"
+  },
+  "keywords": [
+    "react",
+    "component-tree",
+    "diagram",
+    "visualizer",
+    "cli"
+  ],
+  "license": "MIT"
 }

@@ -1,12 +1,8 @@
 import type { SourceFile } from './analyzer/types'
-
-const MAX_SIZE = 1_000_000
-const SKIP_DIR = /(^|\/)(node_modules|dist|build|coverage|\.[^/]+)(\/|$)/
-const isSource = (path: string) =>
-  /\.[jt]sx?$/.test(path) && !/\.(d|test|spec|stories|config)\.[jt]sx?$/.test(path) && !SKIP_DIR.test(path)
+import { isSkippedDir, isSource, MAX_FILE_SIZE } from './sourceFilter'
 
 async function read(entries: { path: string; file: File }[]): Promise<SourceFile[]> {
-  const wanted = entries.filter(({ path, file }) => isSource(path) && file.size <= MAX_SIZE)
+  const wanted = entries.filter(({ path, file }) => isSource(path) && file.size <= MAX_FILE_SIZE)
   const files = await Promise.all(wanted.map(async ({ path, file }) => ({ path, code: await file.text() })))
   return files.sort((a, b) => a.path.localeCompare(b.path))
 }
@@ -29,7 +25,7 @@ export async function readDrop(data: DataTransfer): Promise<SourceFile[]> {
       found.push({ path, file })
       return
     }
-    if (SKIP_DIR.test(path)) return
+    if (isSkippedDir(path)) return
     const reader = (entry as FileSystemDirectoryEntry).createReader()
     // readEntries returns at most 100 entries per call.
     for (;;) {

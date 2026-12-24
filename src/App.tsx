@@ -2,6 +2,7 @@ import { useDeferredValue, useMemo, useRef, useState, type DragEvent } from 'rea
 import { useTranslation } from 'react-i18next'
 import { analyzeProject, buildTree, hideHtml, MAX_NODES } from './analyzer/project'
 import type { SourceFile, TreeNode } from './analyzer/types'
+import type { CliProject } from './cliProject'
 import { Details } from './components/Details'
 import { Diagram } from './components/Diagram'
 import { SourcePanel, type Target } from './components/SourcePanel'
@@ -20,10 +21,12 @@ function findNode(node: TreeNode, id: string): TreeNode | undefined {
   return undefined
 }
 
-export default function App() {
+export default function App({ project: cli }: { project: CliProject | null }) {
   const { t, i18n } = useTranslation()
-  const [files, setFiles] = useState<SourceFile[]>(SAMPLE)
-  const [activePath, setActivePath] = useState(SAMPLE[0].path)
+  const [files, setFiles] = useState<SourceFile[]>(cli?.files ?? SAMPLE)
+  const [activePath, setActivePath] = useState(cli ? (cli.entry ?? cli.files[0]?.path ?? '') : SAMPLE[0].path)
+  // Dropped once other files are loaded.
+  const [entry, setEntry] = useState(cli?.entry)
   const [target, setTarget] = useState<Target | null>(null)
   const [rootId, setRootId] = useState<string | null>(null)
   const [showHtml, setShowHtml] = useState(false)
@@ -37,7 +40,10 @@ export default function App() {
 
   const deferredFiles = useDeferredValue(files)
   const project = useMemo(() => analyzeProject(deferredFiles), [deferredFiles])
-  const root = project.components.find((c) => c.id === rootId) ?? project.components[0]
+  const root =
+    project.components.find((c) => c.id === rootId) ??
+    project.components.find((c) => c.file === entry) ??
+    project.components[0]
   const built = useMemo(() => (root ? buildTree(project, root) : null), [project, root])
   const tree = useMemo(() => built && (showHtml ? built.tree : hideHtml(built.tree)), [built, showHtml])
   const layout = useMemo(() => tree && layoutTree(tree, collapsed, direction), [tree, collapsed, direction])
@@ -60,6 +66,7 @@ export default function App() {
 
   const replaceFiles = (next: SourceFile[]) => {
     setFiles(next)
+    setEntry(undefined)
     setActivePath(next[0].path)
     setTarget(null)
     setProblem(null)
